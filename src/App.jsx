@@ -1,18 +1,25 @@
 import { useState } from "react";
 
-function App() { 
-  const [openSection, serOpenSection] = useState({
+function App() {  
+  const [tasks, setTasks] = useState([]);
+  const [openSection, setOpenSection] = useState({
     taskList: false,
     tasks: true,
-    completedTasks:true
+    completedTasks: true,
   });
 
   function toggleSection(section) {
-    serOpenSection((prev) =>( {
+    setOpenSection((prev) =>( {
       ...prev, 
-      [section]: !prev[section]
+      [section]: !prev[section],
     }));
-  }
+  } 
+
+  function addTask (task) {
+     setTasks([...tasks, {...task, completed: false, id: Date.now() }]);
+  } 
+
+  console.log(tasks);
 
 
   return <div className="app">
@@ -20,16 +27,16 @@ function App() {
       <h1>Task List with Priority</h1>
        <button className={`close-button ${openSection.taskList ? "open" : ""}`} 
        onClick={()=> toggleSection("taskList")}>+</button>  
-        {openSection.taskList && <TaskForm />}       
+        {openSection.taskList && <TaskForm  addTask={addTask} />}       
     </div> 
     <div className="task-container">
       <h2>Tasks</h2>
         <button className={`close-button ${openSection.tasks ? "open" : "" }`}         
         onClick={()=> toggleSection("tasks")}>+</button>         
-         <div className="sort-controls">
+       <div className="sort-controls">
           <button className="sort-button">By Date</button>
           <button className="sort-button">By Priority</button>            
-         </div>  
+      </div>  
          {openSection.tasks && <TaskList /> }         
     </div> 
     <div className="completed-task-container">  
@@ -43,15 +50,43 @@ function App() {
 }
 
 
-function TaskForm() {
-  return (  <form action="" className="task-form">
-      <input type="text" value={""} placeholder="Task title" required /> 
-      <select value={""}>
+function TaskForm({addTask}) {
+  const [title, setTitle] = useState(""); 
+  const [priority, setPriority] = useState("Low"); 
+  const [deadline, setDeadline,] = useState("");  
+
+  function handleSubmit(e) {
+    e.preventDefault(); 
+    if(title.trim() && deadline) 
+      {addTask({title, priority, deadline}); 
+      setTitle(""); 
+      setPriority("Low"); 
+      setDeadline(""); 
+    }
+  }
+
+  return (
+      <form action="" className="task-form" onSubmit={handleSubmit}>
+      <input 
+       type="text"
+       value={title}
+       placeholder="Task title"
+       required 
+       onChange={(e) => {
+       
+       setTitle(e.target.value); 
+       }}
+        /> 
+       
+      <select value={priority} onChange={(e) => setPriority(e.target.value)}>
         <option value="High">High</option> 
         <option value="Medium">Medium</option> 
         <option value="Low">Low</option> 
       </select> 
-      <input type="datetime-local"required  value={""}/> 
+      <input type="datetime-local"
+       required  
+       value={deadline} 
+       onChange={e =>  setDeadline(e.target.value)} /> 
       <button type="submit">Add task</button>
    </form> 
    );
@@ -70,7 +105,6 @@ function CompletedTaskList() {
   </ul>
 }
 
-
 function TaskItem() {
   return <li className="task-item">
         <div className="task-info">
@@ -85,7 +119,6 @@ function TaskItem() {
         </div>
   </li>
 }
-
 
 function Footer() {
   return <footer className="footer">

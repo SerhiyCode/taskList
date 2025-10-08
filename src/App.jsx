@@ -19,7 +19,9 @@ function App() {
      setTasks([...tasks, {...task, completed: false, id: Date.now() }]);
   } 
 
-  console.log(tasks);
+
+ const activeTasks = tasks.filter(task => !task.completed);  
+ const completedTasks = tasks.filter(task => !task.completed);  
 
 
   return <div className="app">
@@ -37,7 +39,7 @@ function App() {
           <button className="sort-button">By Date</button>
           <button className="sort-button">By Priority</button>            
       </div>  
-         {openSection.tasks && <TaskList /> }         
+         {openSection.tasks && <TaskList activeTasks={activeTasks} /> }         
     </div> 
     <div className="completed-task-container">  
       <h2>Completed-Task</h2> 
@@ -93,31 +95,38 @@ function TaskForm({addTask}) {
 }
 
 
-function TaskList() {
-  return <ul className="task-list">
-            <TaskItem/>
+function TaskList({ activeTasks }) { 
+  console.log(activeTasks);
+  return <ul className="task-list"> 
+            {activeTasks.map((task) => (
+               <TaskItem task={task}  key={task.id}/> 
+              ))}            
          </ul>
 }
 
 function CompletedTaskList() {
   return <ul className="completed-task-list">
-    <TaskItem />
+    {/* <TaskItem /> */}
   </ul>
 }
 
-function TaskItem() {
-  return <li className="task-item">
+function TaskItem({ task }) { 
+  const {title, priority, deadline, id} = task;
+
+  return( 
+         <li className={`task-item ${priority.toLowerCase()}`}>
         <div className="task-info">
           <div>
-            Title <strong>Medium</strong>
+            {title} <strong>{priority}</strong>
           </div>
         </div> 
-        <div className="task-deadline">Due: {new Date().toLocaleString()}</div>
+        <div className="task-deadline">Due: {new Date(deadline).toLocaleString()}</div>
         <div className="task-buttons">
             <button className="complete-button">Complete</button>
             <button className="delete-button">Delete</button>
         </div>
-  </li>
+  </li> 
+  )
 }
 
 function Footer() {

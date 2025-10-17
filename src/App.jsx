@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
-function App() {  
+function App() {   
+  const [currentTime, setCureentTime] = useState(new Date());
   const [tasks, setTasks] = useState([]); 
   const [sortType, setSortType] = useState("date"); 
   const [sortOrder, setSortOrder] = useState("asc"); 
@@ -9,6 +10,15 @@ function App() {
     tasks: true,
     completedTasks: true,
   });
+
+
+  useEffect(() => {
+    const timer = setInterval(()=> {
+      setCureentTime(new Date());
+    },1000);
+    return ()=> clearInterval(timer);
+  }, []);
+
 
   function toggleSection(section) {
     setOpenSection((prev) => ( {
@@ -56,7 +66,6 @@ function App() {
       }
   }
 
-
 const activeTasks = sortTask(tasks.filter((task) => !task.completed));  
 const completedTasks = sortTask(tasks.filter((task) => task.completed));
 
@@ -77,7 +86,7 @@ const completedTasks = sortTask(tasks.filter((task) => task.completed));
           <button className={`sort-button ${sortType === "priority" ? "active" : ""} `} onClick={()=> toggleSortOrder("priority")}>By Priority {sortType === "priority" &&( sortOrder === "asc" ? "\u2191" : "\u2193")} </button>            
       </div>  
          {openSection.tasks &&( 
-          <TaskList completeTask={completeTask} deleteTask={deleteTask} activeTasks={activeTasks} /> )}         
+          <TaskList completeTask={completeTask} deleteTask={deleteTask} activeTasks={activeTasks} currentTime={currentTime}/> )}         
     </div> 
     <div className="completed-task-container">  
       <h2>Completed-Task</h2> 
@@ -133,11 +142,11 @@ function TaskForm({addTask}) {
 }
 
 
-function TaskList({ activeTasks, deleteTask, completeTask }) { 
+function TaskList({ activeTasks, deleteTask, completeTask, currentTime }) { 
   console.log(activeTasks);
   return <ul className="task-list"> 
             {activeTasks.map((task) => (
-               <TaskItem completeTask={completeTask} deleteTask={deleteTask} task={task}  key={task.id}/> 
+               <TaskItem completeTask={completeTask} deleteTask={deleteTask} task={task}  key={task.id} isOverdue={new Date(task.deadline) < currentTime}/> 
               ))}            
          </ul>
 }
@@ -152,12 +161,12 @@ function CompletedTaskList({completedTasks = [], deleteTask}) {
   );
 }
 
-function TaskItem({ task, deleteTask, completeTask}) { 
+function TaskItem({ task, deleteTask, completeTask, isOverdue }) { 
   const {title, priority, deadline, id, completed} = task;
   console.log(task);  
 
   return( 
-         <li className={`task-item ${priority.toLowerCase()}`}>
+         <li className={`task-item ${priority.toLowerCase()} ${isOverdue ? "overdue" : ""}`}>
         <div className="task-info">
           <div>
             {title} <strong>{priority}</strong>
